@@ -4980,10 +4980,11 @@ async function check(code){try{const [e,s]=code.split('.');const key=await crypt
 const sig=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,new TextEncoder().encode(dev+'|'+e)))return'激活码不对';
 return +e&&Date.now()>+e?'激活码已过期':''}catch(x){return'激活码不对'}}
-const run=async(code)=>{const m=await check(code);if(!m){set('gate_code',code);$('gate').style.display='none'}else{$('gate').style.display='flex'}return m};
+const off=async()=>{try{const r=await fetch('./revoke.json?_='+Date.now(),{cache:'no-store'});if(r.ok){const on=(await r.json()).includes(dev);set('gate_off',on?'1':'');return on}if(r.status===404){set('gate_off','');return false}}catch(e){}return get('gate_off')==='1'};
+const run=async(code)=>{const m=await off()?'账号已停用':await check(code);if(!m){set('gate_code',code);$('gate').style.display='none'}else{$('gate').style.display='flex'}return m};
 $('gOk').onclick=async()=>{$('gMsg').textContent=await run($('gIn').value.replace(/\s/g,''))};
 $('gCopy').onclick=()=>navigator.clipboard.writeText(dev).then(()=>$('gMsg').textContent='已复制');
-const saved=get('gate_code');if(saved){$('gate').style.display='none';run(saved)}
+const saved=get('gate_code');if(saved){if(get('gate_off')!=='1')$('gate').style.display='none';run(saved)}
 setInterval(()=>{const c=get('gate_code');if(c)run(c)},60000);
 })();
 </script>

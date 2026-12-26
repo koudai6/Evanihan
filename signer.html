@@ -8,8 +8,13 @@
 <textarea id="imp" rows="2" placeholder="换手机时：把私钥备份粘到这里"></textarea><button id="im">恢复私钥</button>
 <h3>2. 签激活码</h3>
 <input id="dev" placeholder="对方的设备码" autocapitalize="off">
+<input id="who" placeholder="对方QQ号/备注">
 <input id="days" type="number" value="30" placeholder="有效天数，0=永久">
 <button id="sign">签发</button><textarea id="out" rows="4" readonly></textarea><button id="cpo">复制激活码</button>
+<h3>3. 账号本</h3>
+<input id="q" placeholder="搜QQ号/备注/设备码"><div id="list"></div>
+<button id="rv">下载停用名单 revoke.json</button>
+<button id="lb">复制账号本备份</button>
 <script>
 const $=i=>document.getElementById(i),K='my_signer_jwk',A={name:'ECDSA',namedCurve:'P-256'};
 const get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
@@ -20,9 +25,20 @@ $('gen').onclick=async()=>{if(get()&&!confirm('已有密钥。重新生成后旧
 $('cp').onclick=()=>copy($('pub').value);
 $('bk').onclick=()=>copy(localStorage.getItem(K));
 $('im').onclick=async()=>{try{const k=JSON.parse($('imp').value);await crypto.subtle.importKey('jwk',k,A,true,['sign']);localStorage.setItem(K,JSON.stringify(k));$('imp').value='';show();alert('已恢复')}catch(e){alert('内容不对')}};
-$('sign').onclick=async()=>{const k=get(),d=$('dev').value.trim(),n=+$('days').value;if(!k)return alert('先生成密钥');if(!d)return alert('填设备码');
+$('sign').onclick=async()=>{const k=get(),d=$('dev').value.trim(),n=+$('days').value;if(!k)return alert('先生成密钥');if(!d)return alert('填设备码');if(!$('who').value.trim())return alert('填QQ号或备注');
 const e=n>0?Date.now()+n*864e5:0,key=await crypto.subtle.importKey('jwk',k,A,false,['sign']);
-const s=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(d+'|'+e));$('out').value=e+'.'+b64(s)};
+const s=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(d+'|'+e));$('out').value=e+'.'+b64(s);const l=led(),old=l.find(x=>x.d===d);save([{w:$('who').value.trim(),d,e,off:old?old.off:false},...l.filter(x=>x.d!==d)])};
 $('cpo').onclick=()=>copy($('out').value);
-show();
+const L='my_signer_ledger';
+function led(){try{return JSON.parse(localStorage.getItem(L))||[]}catch(e){return[]}}
+function save(l){localStorage.setItem(L,JSON.stringify(l));draw()}
+function draw(){const q=$('q').value.trim().toLowerCase();$('list').textContent='';
+led().filter(x=>(x.w+x.d).toLowerCase().includes(q)).forEach(x=>{const div=document.createElement('div'),b=document.createElement('button');
+div.textContent=x.w+' · '+x.d+' · '+(x.e?'到期 '+new Date(x.e).toLocaleDateString():'永久')+(x.off?' · 已停用':'');
+b.textContent=x.off?'恢复':'停用';b.onclick=()=>{save(led().map(y=>y.d===x.d?{...y,off:!y.off}:y));alert('记得下载 revoke.json 并上传，才会生效')};
+div.append(b);$('list').append(div)})}
+$('q').oninput=draw;
+$('rv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(led().filter(x=>x.off).map(x=>x.d))],{type:'application/json'}));a.download='revoke.json';a.click()};
+$('lb').onclick=()=>copy(JSON.stringify(led()));
+show();draw();
 </script></html>
