@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>签码页</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui;max-width:420px;margin:0 auto;padding:16px}input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px}</style>
+<h3>1. 我的密钥</h3>
+<button id="gen">生成密钥（只需一次）</button>
+<textarea id="pub" rows="4" readonly placeholder="公钥（可以发给别人）"></textarea><button id="cp">复制公钥</button>
+<button id="bk">复制私钥备份（绝不发给任何人，包括 AI）</button>
+<textarea id="imp" rows="2" placeholder="换手机时：把私钥备份粘到这里"></textarea><button id="im">恢复私钥</button>
+<h3>2. 签激活码</h3>
+<input id="dev" placeholder="对方的设备码" autocapitalize="off">
+<input id="days" type="number" value="30" placeholder="有效天数，0=永久">
+<button id="sign">签发</button><textarea id="out" rows="4" readonly></textarea><button id="cpo">复制激活码</button>
+<script>
+const $=i=>document.getElementById(i),K='my_signer_jwk',A={name:'ECDSA',namedCurve:'P-256'};
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const show=()=>{const k=get();$('pub').value=k?JSON.stringify({kty:k.kty,crv:k.crv,x:k.x,y:k.y}):''};
+const copy=t=>t?navigator.clipboard.writeText(t).then(()=>alert('已复制'),()=>alert('复制失败，请长按文本框复制')):alert('还没有内容');
+$('gen').onclick=async()=>{if(get()&&!confirm('已有密钥。重新生成后旧激活码全部失效，确定？'))return;const p=await crypto.subtle.generateKey(A,true,['sign','verify']);localStorage.setItem(K,JSON.stringify(await crypto.subtle.exportKey('jwk',p.privateKey)));show()};
+$('cp').onclick=()=>copy($('pub').value);
+$('bk').onclick=()=>copy(localStorage.getItem(K));
+$('im').onclick=async()=>{try{const k=JSON.parse($('imp').value);await crypto.subtle.importKey('jwk',k,A,true,['sign']);localStorage.setItem(K,JSON.stringify(k));$('imp').value='';show();alert('已恢复')}catch(e){alert('内容不对')}};
+$('sign').onclick=async()=>{const k=get(),d=$('dev').value.trim(),n=+$('days').value;if(!k)return alert('先生成密钥');if(!d)return alert('填设备码');
+const e=n>0?Date.now()+n*864e5:0,key=await crypto.subtle.importKey('jwk',k,A,false,['sign']);
+const s=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(d+'|'+e));$('out').value=e+'.'+b64(s)};
+$('cpo').onclick=()=>copy($('out').value);
+show();
+</script></html>
