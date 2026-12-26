@@ -34,16 +34,18 @@ $('bk').onclick=()=>copy(localStorage.getItem(K));
 $('im').onclick=async()=>{try{const k=JSON.parse($('imp').value);await crypto.subtle.importKey('jwk',k,A,true,['sign']);localStorage.setItem(K,JSON.stringify(k));$('imp').value='';show();alert('已恢复')}catch(e){alert('内容不对')}};
 $('sign').onclick=async()=>{const k=get(),d=$('dev').value.trim(),n=+$('days').value;if(!k)return alert('先生成密钥');if(!d)return alert('填设备码');if(!$('who').value.trim())return alert('填QQ号或备注');
 const e=n>0?Date.now()+n*864e5:0,key=await crypto.subtle.importKey('jwk',k,A,false,['sign']);
-const s=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(d+'|'+e));$('out').value=e+'.'+b64(s);const l=led(),old=l.find(x=>x.d===d);save([{w:$('who').value.trim(),d,e,off:old?old.off:false},...l.filter(x=>x.d!==d)])};
+const s=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(d+'|'+e));$('out').value=e+'.'+b64(s);const l=led(),old=l.find(x=>x.d===d);save([{w:$('who').value.trim(),d,e,off:old&&!old.del?old.off:false},...l.filter(x=>x.d!==d)])};
 $('cpo').onclick=()=>copy($('out').value);
 const L='my_signer_ledger';
 function led(){try{return JSON.parse(localStorage.getItem(L))||[]}catch(e){return[]}}
 function save(l){localStorage.setItem(L,JSON.stringify(l));draw()}
 function draw(){const q=$('q').value.trim().toLowerCase();$('list').textContent='';
-led().filter(x=>(x.w+x.d).toLowerCase().includes(q)).forEach(x=>{const div=document.createElement('div'),b=document.createElement('button');
+led().filter(x=>!x.del&&(x.w+x.d).toLowerCase().includes(q)).forEach(x=>{const div=document.createElement('div'),b=document.createElement('button');
 div.textContent=x.w+' · '+x.d+' · '+(x.e?'到期 '+new Date(x.e).toLocaleDateString():'永久')+(x.off?' · 已停用':'');
 b.textContent=x.off?'恢复':'停用';b.onclick=()=>{save(led().map(y=>y.d===x.d?{...y,off:!y.off}:y));alert('记得下载 revoke.json 并上传，才会生效')};
-div.append(b);$('list').append(div)})}
+const r=document.createElement('button');r.textContent='删除';r.style.background='#ff3b30';
+r.onclick=()=>{if(!confirm('删除 '+x.w+'？对方的激活码会一起停用'))return;save(led().map(y=>y.d===x.d?{...y,off:true,del:true}:y));alert('已删除。记得下载 revoke.json 并上传，对方才会进不去')};
+div.append(b,r);$('list').append(div)})}
 $('q').oninput=draw;
 $('rv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(led().filter(x=>x.off).map(x=>x.d))],{type:'application/json'}));a.download='revoke.json';a.click()};
 $('lb').onclick=()=>copy(JSON.stringify(led()));
