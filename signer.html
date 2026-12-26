@@ -1,20 +1,27 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>签码页</title>
-<style>:root{color-scheme:light dark}body{font-family:system-ui;max-width:420px;margin:0 auto;padding:16px}input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px}</style>
-<h3>1. 我的密钥</h3>
-<button id="gen">生成密钥（只需一次）</button>
-<textarea id="pub" rows="4" readonly placeholder="公钥（可以发给别人）"></textarea><button id="cp">复制公钥</button>
-<button id="bk">复制私钥备份（绝不发给任何人，包括 AI）</button>
-<textarea id="imp" rows="2" placeholder="换手机时：把私钥备份粘到这里"></textarea><button id="im">恢复私钥</button>
-<h3>2. 签激活码</h3>
+<style>:root{color-scheme:light dark;--bg:#f2f2f7;--c:#fff;--l:#d1d1d6}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--c:#1c1c1e;--l:#3a3a3c}}
+body{font-family:system-ui;max-width:420px;margin:0 auto;padding:16px;background:var(--bg)}h3{margin:24px 4px 8px}
+input,textarea,button{width:100%;box-sizing:border-box;padding:13px;margin:5px 0;font-size:16px;border-radius:14px;border:1px solid var(--l);background:var(--c)}
+button{border:0;background:#007aff;color:#fff;font-weight:600}
+#gen,#cp,#bk,#im,#cpo,#rv,#lb{background:var(--c);color:#007aff}
+#list div{background:var(--c);border-radius:14px;padding:12px;margin:8px 0;font-size:14px;word-break:break-all}#list button{margin:8px 0 0;padding:8px}</style>
+<h3>查账号</h3>
+<input id="q" placeholder="输入QQ号或设备码搜索"><div id="list"></div>
+<button id="rv">下载停用名单 revoke.json</button>
+<button id="lb">复制账号本备份</button>
+<h3>签激活码</h3>
 <input id="dev" placeholder="对方的设备码" autocapitalize="off">
 <input id="who" placeholder="对方QQ号/备注">
 <input id="days" type="number" value="30" placeholder="有效天数，0=永久">
 <button id="sign">签发</button><textarea id="out" rows="4" readonly></textarea><button id="cpo">复制激活码</button>
-<h3>3. 账号本</h3>
-<input id="q" placeholder="搜QQ号/备注/设备码"><div id="list"></div>
-<button id="rv">下载停用名单 revoke.json</button>
-<button id="lb">复制账号本备份</button>
+<details><summary style="margin:24px 4px">我的密钥（备份/恢复）</summary>
+<button id="gen">生成密钥（只需一次）</button>
+<textarea id="pub" rows="4" readonly placeholder="公钥（可以发给别人）"></textarea><button id="cp">复制公钥</button>
+<button id="bk">复制私钥备份（绝不发给任何人，包括 AI）</button>
+<textarea id="imp" rows="2" placeholder="换手机时：把私钥备份粘到这里"></textarea><button id="im">恢复私钥</button>
+</details>
 <script>
 const $=i=>document.getElementById(i),K='my_signer_jwk',A={name:'ECDSA',namedCurve:'P-256'};
 const get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};

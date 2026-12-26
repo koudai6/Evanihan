@@ -4965,11 +4965,22 @@ $('trList').onclick=()=>showHist();
 })();
 </script>
 
-<div id="gate" style="position:fixed;inset:0;z-index:2147483647;background:#fff;color:#222;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:12px;font-family:system-ui;text-align:center">
-<b style="font-size:18px">请激活</b><div style="font-size:13px">把设备码发给作者，换取激活码</div>
-<div id="gDev" style="font-size:18px;user-select:all;-webkit-user-select:all"></div><button id="gCopy" style="padding:10px">复制设备码</button>
-<textarea id="gIn" rows="3" placeholder="粘贴激活码" style="font-size:16px;padding:8px;user-select:text;-webkit-user-select:text"></textarea><button id="gOk" style="padding:12px">激活</button>
-<div id="gMsg" style="color:#c33;font-size:13px"></div><div style="font-size:12px;color:#888">免费使用，禁止二传、转卖</div></div>
+<style>
+#gate{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:24px;box-sizing:border-box;font-family:system-ui;background:#f2f2f7;color:#1c1c1e}
+#gate .card{margin:auto;width:100%;max-width:340px;background:#fff;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 8px 30px #0001;display:flex;flex-direction:column;gap:12px}
+#gate h2{margin:0;font-size:22px}#gate small{color:#8e8e93;font-size:13px}
+#gate #gDev{font:600 19px ui-monospace,monospace;letter-spacing:1px;user-select:all;-webkit-user-select:all}
+#gate .box{background:#f2f2f7;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#gate textarea{border:1px solid #d1d1d6;border-radius:14px;padding:12px;font-size:16px;resize:none;background:transparent;color:inherit;user-select:text;-webkit-user-select:text}
+#gate button{border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:600;background:#007aff;color:#fff}
+#gate #gCopy{background:none;color:#007aff;padding:4px;font-size:14px}
+#gate #gMsg{color:#ff3b30;font-size:13px;min-height:1em}
+@media(prefers-color-scheme:dark){#gate{background:#000;color:#f2f2f7}#gate .card{background:#1c1c1e}#gate .box{background:#2c2c2e}#gate textarea{border-color:#3a3a3c}}
+</style>
+<div id="gate"><div class="card"><h2>欢迎使用</h2><small>把设备码发给作者，换取激活码</small>
+<div class="box"><small>我的设备码</small><div id="gDev"></div><button id="gCopy">复制设备码</button></div>
+<textarea id="gIn" rows="3" placeholder="在这里粘贴激活码"></textarea><button id="gOk">激活</button>
+<div id="gMsg"></div><small>免费使用，禁止二传、转卖</small></div></div>
 <script>
 (()=>{const PUB={"kty":"EC","crv":"P-256","x":"q_BkdT8rJM_sLfEktczS-gu38SPG4fw2L03PuaqJB4w","y":"CGD0w_6rGw_8Ue4iZhJlkzNBsBGpt6pIcFqOsEAaujw"};
 const $=i=>document.getElementById(i),A={name:'ECDSA',namedCurve:'P-256'};
